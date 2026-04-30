@@ -1,4 +1,4 @@
-const mockData = {
+const initialData = {
     items: [
         {
             id: 1,
@@ -21,7 +21,8 @@ const mockData = {
                     description: '发布失物信息，等待有人认领'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 0
         },
         {
             id: 2,
@@ -49,7 +50,8 @@ const mockData = {
                     description: '有人提交认领申请，描述特征为"充电盒有划痕，刻有S字样"，正在核实中'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 1
         },
         {
             id: 3,
@@ -71,7 +73,8 @@ const mockData = {
                     description: '发布失物信息'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 2
         },
         {
             id: 4,
@@ -94,7 +97,8 @@ const mockData = {
                     description: '发布拾物信息'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 3
         },
         {
             id: 5,
@@ -126,7 +130,8 @@ const mockData = {
                     description: '已核实身份，书包已归还失主赵同学'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 4
         },
         {
             id: 6,
@@ -154,7 +159,8 @@ const mockData = {
                     description: '图书馆管理员联系说有人捡到一个iPad，正在确认是否是我的'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 0
         },
         {
             id: 7,
@@ -176,7 +182,8 @@ const mockData = {
                     description: '发布拾物信息'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 1
         },
         {
             id: 8,
@@ -208,7 +215,8 @@ const mockData = {
                     description: '已找回！是同学帮我收起来了，太感谢了！'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: 2
         }
     ],
     comments: [
@@ -254,30 +262,91 @@ const mockData = {
             content: '书已经找到了！是同专业的同学帮我收起来了，太感谢了！机械设计这本书真的很重要，差点就要重买了。',
             time: '2026-04-26T10:30:00'
         }
-    ],
-    locations: [
-        { name: '图书馆', count: 0 },
-        { name: '教学楼', count: 0 },
-        { name: '食堂', count: 0 },
-        { name: '宿舍', count: 0 },
-        { name: '体育馆', count: 0 },
-        { name: '操场', count: 0 },
-        { name: '校医院', count: 0 },
-        { name: '行政楼', count: 0 },
-        { name: '校门', count: 0 },
-        { name: '其他', count: 0 }
-    ],
-    categories: [
-        { name: '电子设备', count: 0 },
-        { name: '证件卡片', count: 0 },
-        { name: '钱包现金', count: 0 },
-        { name: '钥匙配饰', count: 0 },
-        { name: '书籍文具', count: 0 },
-        { name: '衣物鞋帽', count: 0 },
-        { name: '运动器材', count: 0 },
-        { name: '其他', count: 0 }
     ]
 };
+
+const locationList = [
+    { name: '图书馆', count: 0 },
+    { name: '教学楼', count: 0 },
+    { name: '食堂', count: 0 },
+    { name: '宿舍', count: 0 },
+    { name: '体育馆', count: 0 },
+    { name: '操场', count: 0 },
+    { name: '校医院', count: 0 },
+    { name: '行政楼', count: 0 },
+    { name: '校门', count: 0 },
+    { name: '其他', count: 0 }
+];
+
+const categoryList = [
+    { name: '电子设备', count: 0 },
+    { name: '证件卡片', count: 0 },
+    { name: '钱包现金', count: 0 },
+    { name: '钥匙配饰', count: 0 },
+    { name: '书籍文具', count: 0 },
+    { name: '衣物鞋帽', count: 0 },
+    { name: '运动器材', count: 0 },
+    { name: '其他', count: 0 }
+];
+
+let mockData = {
+    items: [],
+    comments: [],
+    locations: [...locationList],
+    categories: [...categoryList]
+};
+
+const STORAGE_KEY = 'campus_found_lost_data';
+
+function saveData() {
+    const dataToSave = {
+        items: mockData.items,
+        comments: mockData.comments
+    };
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+    } catch (e) {
+        console.warn('Failed to save to localStorage:', e);
+    }
+}
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const data = JSON.parse(saved);
+            mockData.items = data.items || [];
+            mockData.comments = data.comments || [];
+            return true;
+        }
+    } catch (e) {
+        console.warn('Failed to load from localStorage:', e);
+    }
+    return false;
+}
+
+function initData() {
+    if (!loadData()) {
+        mockData.items = JSON.parse(JSON.stringify(initialData.items));
+        mockData.comments = JSON.parse(JSON.stringify(initialData.comments));
+        saveData();
+    }
+    updateCounts();
+}
+
+function updateCounts() {
+    mockData.locations = [...locationList];
+    mockData.categories = [...categoryList];
+    
+    mockData.locations.forEach(loc => {
+        loc.count = mockData.items.filter(item => item.location === loc.name).length;
+    });
+    mockData.locations.sort((a, b) => b.count - a.count);
+    
+    mockData.categories.forEach(cat => {
+        cat.count = mockData.items.filter(item => item.category === cat.name).length;
+    });
+}
 
 const locationIcons = {
     '图书馆': 'library',
@@ -341,18 +410,3 @@ function getAvatarChar(name) {
     return name.charAt(0);
 }
 
-function initLocationCounts() {
-    mockData.locations.forEach(loc => {
-        loc.count = mockData.items.filter(item => item.location === loc.name).length;
-    });
-    mockData.locations.sort((a, b) => b.count - a.count);
-}
-
-function initCategoryCounts() {
-    mockData.categories.forEach(cat => {
-        cat.count = mockData.items.filter(item => item.category === cat.name).length;
-    });
-}
-
-initLocationCounts();
-initCategoryCounts();

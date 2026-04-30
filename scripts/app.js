@@ -12,6 +12,7 @@ const app = {
     },
 
     init() {
+        initData();
         this.bindEvents();
         this.navigateTo('home');
         this.initDefaultTime();
@@ -333,21 +334,70 @@ const app = {
         }
     },
 
+    getImageStyleClass(item) {
+        if (typeof item.imageStyle === 'number') {
+            return `style-${item.imageStyle % 6}`;
+        }
+        return `style-${item.id % 6}`;
+    },
+
+    getCategoryIcon(category) {
+        const icons = {
+            '电子设备': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>`,
+            '证件卡片': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>`,
+            '钱包现金': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                <line x1="18" y1="12" x2="18.01" y2="12"/>
+            </svg>`,
+            '钥匙配饰': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12.5" cy="8.5" r="3.5"/>
+                <line x1="21" y1="17" x2="15" y2="11"/>
+                <line x1="18.5" y1="14.5" x2="20" y2="16"/>
+                <line x1="15" y1="17" x2="13" y2="19"/>
+            </svg>`,
+            '书籍文具': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>`,
+            '衣物鞋帽': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <line x1="9" y1="22" x2="9" y2="16"/>
+                <line x1="15" y1="22" x2="15" y2="16"/>
+            </svg>`,
+            '运动器材': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M4.93 4.93c4.69-4.69 11.28-2.14 14.14 0"/>
+                <path d="M4.93 19.07c4.69 4.69 11.28 2.14 14.14 0"/>
+            </svg>`,
+            '其他': `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>`
+        };
+        return icons[category] || icons['其他'];
+    },
+
     renderItemCard(item) {
         const typeClass = item.type === 'lost' ? 'lost' : 'found';
         const typeText = typeLabels[item.type];
         const statusText = statusLabels[item.status];
+        const imageStyleClass = this.getImageStyleClass(item);
+        const categoryIcon = this.getCategoryIcon(item.category);
 
         return `
             <div class="item-card" data-item-id="${item.id}">
-                <div class="item-image">
+                <div class="item-image ${imageStyleClass}">
                     <div class="item-image-placeholder">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                            <circle cx="8.5" cy="8.5" r="1.5"/>
-                            <polyline points="21 15 16 10 5 21"/>
-                        </svg>
-                        <span>暂无图片</span>
+                        ${categoryIcon}
+                        <span class="placeholder-text">${item.category}</span>
                     </div>
                     <div class="item-type-tag ${typeClass}">${typeText}</div>
                     <div class="item-status-badge ${item.status}">${statusText}</div>
@@ -362,13 +412,6 @@ const app = {
                             </svg>
                             ${item.location}
                         </div>
-                        <div class="item-meta-item">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12 6 12 12 16 14"/>
-                            </svg>
-                            ${item.category}
-                        </div>
                     </div>
                     <div class="item-footer">
                         <span class="item-time">${formatTime(item.createdAt)}</span>
@@ -376,7 +419,7 @@ const app = {
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                             </svg>
-                            联系TA
+                            查看详情
                         </div>
                     </div>
                 </div>
@@ -544,20 +587,14 @@ const app = {
                     description: formData.get('type') === 'lost' ? '发布失物信息，等待有人认领' : '发布拾物信息，等待失主认领'
                 }
             ],
-            hasImage: false
+            hasImage: false,
+            imageStyle: Math.floor(Math.random() * 6)
         };
 
         mockData.items.unshift(data);
 
-        const location = mockData.locations.find(loc => loc.name === data.location);
-        if (location) {
-            location.count++;
-        }
-
-        const category = mockData.categories.find(cat => cat.name === data.category);
-        if (category) {
-            category.count++;
-        }
+        updateCounts();
+        saveData();
 
         this.initFilterOptions();
         this.showToast('发布成功！', 'success');
@@ -583,6 +620,8 @@ const app = {
         };
 
         mockData.comments.push(comment);
+        saveData();
+        
         form.reset();
         this.showToast('留言成功！', 'success');
         this.renderDetailComments(mockData.items.find(i => i.id === this.currentItemId));
@@ -708,6 +747,7 @@ const app = {
                     description: `${claimName}提交认领申请，描述特征为"${claimDesc}"，正在核实中`
                 });
 
+                saveData();
                 this.closeModal();
                 this.showToast('申请已提交，请等待对方核实', 'success');
                 this.renderDetail(this.currentItemId);
@@ -723,6 +763,8 @@ const app = {
                     description: foundDesc
                 });
 
+                updateCounts();
+                saveData();
                 this.closeModal();
                 this.showToast('已标记为已找到！', 'success');
                 this.renderDetail(this.currentItemId);
@@ -736,6 +778,8 @@ const app = {
                     description: '已核实身份，物品已成功归还'
                 });
 
+                updateCounts();
+                saveData();
                 this.closeModal();
                 this.showToast('确认完成！物品状态已更新', 'success');
                 this.renderDetail(this.currentItemId);
